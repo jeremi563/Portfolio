@@ -3,6 +3,7 @@ import portraitImg from "@/assets/portrait.jpg";
 import peyloraShot from "@/assets/peylora.png";
 import codealphaSocialShot from "@/assets/codealpha-socialmedia.png";
 import codealphaEcommerceShot from "@/assets/codealpha-ecommerce.png";
+import dairyHubShot from "@/assets/dairyhub.jpeg";
 
 export const profile = {
   name: "Jeremia Obed",
@@ -91,6 +92,7 @@ export type Project = {
  *   featured: false,
  * },
  */
+
 export const projects: Project[] = [
   {
     slug: "peylora",
@@ -104,6 +106,19 @@ export const projects: Project[] = [
     repo: "https://github.com/jeremi563/peylora-system",
     featured: true,
     screenshot: peyloraShot,
+  },
+  {
+    slug: "dairyhub",
+    name: "DairyHub",
+    kind: "AI-powered livestock management",
+    summary:
+      "An AI-powered livestock management platform helping farmers monitor animal health, access veterinary services, and make informed farming decisions.",
+    detail:
+      "Combines AI-powered livestock disease interpretation, animal health monitoring, and multilingual assistance. Farmers can submit text or voice reports in languages such as Kiswahili and Ekegusii, receive AI-generated precautionary recommendations, and discover nearby veterinary services.",
+    stack: ["React", "Node.js", "Express", "AI Integration", "PostgreSQL", "JavaScript"],
+    repo: "https://github.com/GIW2026Hackathon/DairyHub",
+    featured: true,
+    screenshot: dairyHubShot,
   },
   {
     slug: "codealpha-social",
@@ -137,19 +152,11 @@ export const projects: Project[] = [
     name: "Cypheron",
     kind: "Automation bot",
     summary: "A WhatsApp automation bot with 60+ commands.",
-    detail: "Auto bio, media downloader, group management and more — built with Node.js.",
+    detail:
+      "WhatsApp automation featuring auto bio, media downloading, group management, and other utilities, built with Node.js.",
     stack: ["Node.js", "WhatsApp"],
     live: "https://cypheron-session.onrender.com",
     repo: "https://github.com/jeremi563/cypheron-whatsapp-bot",
-  },
-  {
-    slug: "syspulse",
-    name: "SysPulse",
-    kind: "System monitor",
-    summary: "Displays live system information — CPU, memory and other vital metrics.",
-    detail: "",
-    stack: ["JavaScript", "Node.js"],
-    repo: "https://github.com/jeremi563/system-pulse",
   },
   {
     slug: "pos",
@@ -168,13 +175,21 @@ export const repos = [
     lang: "JavaScript",
     desc: "Training material for working with the Daraja (M-Pesa) API.",
   },
-  { name: "weather-app", lang: "JavaScript", desc: "Checks current weather using a public API." },
+  {
+    name: "weather-app",
+    lang: "JavaScript",
+    desc: "Checks current weather using a public API.",
+  },
   {
     name: "github-profile--finder",
     lang: "CSS",
     desc: "Search and view GitHub profiles with details.",
   },
-  { name: "tcp-traffic", lang: "—", desc: "Networking experiments with TCP traffic." },
+  {
+    name: "tcp-traffic",
+    lang: "—",
+    desc: "Networking experiments with TCP traffic.",
+  },
 ];
 
 // Taken from the previous site. Marked for confirmation before publishing.
