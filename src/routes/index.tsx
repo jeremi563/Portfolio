@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   type Project,
@@ -46,7 +46,7 @@ function CvButton({ className = "nx-btn" }: { className?: string }) {
   if (profile.cvAvailable)
     return (
       <a className={className} href={profile.cvPath} download="Jeremia-Obed-CV.pdf">
-        Download CV ↓
+        Download CV
       </a>
     );
   return (
@@ -54,21 +54,6 @@ function CvButton({ className = "nx-btn" }: { className?: string }) {
       CV coming soon
     </span>
   );
-}
-
-function useReveal() {
-  useEffect(() => {
-    const els = document.querySelectorAll(".nx-reveal");
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach(
-          (e) => e.isIntersecting && (e.target.classList.add("is-in"), io.unobserve(e.target)),
-        ),
-      { threshold: 0.12 },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
 }
 
 function Nav() {
@@ -93,8 +78,7 @@ function Nav() {
     <header className={`nx-nav ${scrolled ? "is-scrolled" : ""}`}>
       <div className="nx-wrap nx-nav-inner">
         <a href="#home" className="nx-mark">
-          <i aria-hidden />
-          {profile.brand}
+          {profile.name}
         </a>
         <nav aria-label="Primary">
           <ul className="nx-links">
@@ -137,15 +121,37 @@ function Nav() {
   );
 }
 
-function SectionHead({ label, title, text }: { label: string; title: string; text?: string }) {
+function SectionHead({ title, text }: { title: string; text?: string }) {
   return (
-    <div className="nx-head nx-reveal">
-      <span className="nx-label">{label}</span>
-      <div>
-        <h2>{title}</h2>
-        {text && <p>{text}</p>}
-      </div>
+    <div className="nx-head">
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
     </div>
+  );
+}
+
+function ProjectLinks({ project }: { project: Project }) {
+  return (
+    <div className="nx-links-row">
+      {project.live && (
+        <a href={project.live} target="_blank" rel="noreferrer">
+          Visit {project.name}
+        </a>
+      )}
+      <a href={project.repo} target="_blank" rel="noreferrer" aria-label={`${project.name} source`}>
+        View source
+      </a>
+    </div>
+  );
+}
+
+function Tags({ items }: { items: string[] }) {
+  return (
+    <ul className="nx-tags">
+      {items.map((s) => (
+        <li key={s}>{s}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -191,72 +197,33 @@ function GitHubStats({ username }: { username: string }) {
     enabled: !!username,
   });
 
-  const stats = useMemo(() => {
-    if (userQuery.data && reposQuery.data) {
-      const stars = reposQuery.data.reduce((sum, r) => sum + (r.stargazers_count ?? 0), 0);
-      const forks = reposQuery.data.reduce((sum, r) => sum + (r.forks_count ?? 0), 0);
-      const reposCount = userQuery.data.public_repos ?? reposQuery.data.length;
-      return { stars, forks, reposCount };
-    }
-    return null;
-  }, [userQuery.data, reposQuery.data]);
+  const user = userQuery.data;
+  const list = reposQuery.data;
+  if (!user || !list) return null;
 
-  const isLoading = userQuery.isLoading || reposQuery.isLoading;
-  const isError = userQuery.isError || reposQuery.isError;
-
-  if (!username) return null;
+  const stats = [
+    ["Public repositories", user.public_repos],
+    ["Stars", list.reduce((sum, r) => sum + (r.stargazers_count ?? 0), 0)],
+    ["Forks", list.reduce((sum, r) => sum + (r.forks_count ?? 0), 0)],
+  ] as const;
 
   return (
-    <div className="nx-github-stats nx-reveal">
-      {isLoading && !stats ? (
-        <div className="nx-github-stats-strip nx-skeleton" aria-label="Loading GitHub stats">
-          <span className="nx-stat" />
-          <span className="nx-stat" />
-          <span className="nx-stat" />
-        </div>
-      ) : stats && !isError ? (
-        <ul className="nx-github-stats-strip">
-          <li className="nx-stat">
-            <span className="nx-stat-value">{stats.reposCount.toLocaleString()}</span>
-            <span className="nx-stat-label">Public Repos</span>
-          </li>
-          <li className="nx-stat">
-            <span className="nx-stat-value">{stats.stars.toLocaleString()}</span>
-            <span className="nx-stat-label">Stars</span>
-          </li>
-          <li className="nx-stat">
-            <span className="nx-stat-value">{stats.forks.toLocaleString()}</span>
-            <span className="nx-stat-label">Forks</span>
-          </li>
-        </ul>
-      ) : (
-        <ul className="nx-github-stats-strip" aria-label="GitHub stats unavailable">
-          <li className="nx-stat">
-            <span className="nx-stat-value">—</span>
-            <span className="nx-stat-label">Public Repos</span>
-          </li>
-          <li className="nx-stat">
-            <span className="nx-stat-value">—</span>
-            <span className="nx-stat-label">Stars</span>
-          </li>
-          <li className="nx-stat">
-            <span className="nx-stat-value">—</span>
-            <span className="nx-stat-label">Forks</span>
-          </li>
-        </ul>
-      )}
-    </div>
+    <ul className="nx-github-stats">
+      {stats.map(([label, value]) => (
+        <li key={label}>
+          {label}: <strong>{value.toLocaleString()}</strong>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function Index() {
-  useReveal();
-  const numbered: (Project & { index: string })[] = projects.map((p, i) => ({
-    ...p,
-    index: String(i + 1).padStart(2, "0"),
-  }));
-  const featured = numbered.filter((p) => p.featured);
-  const rest = numbered.filter((p) => !p.featured);
+  const flagship = projects.filter((p) => p.flagship);
+  const featured = projects.filter((p) => p.featured && !p.flagship);
+  const rest = projects.filter((p) => !p.featured && !p.flagship);
+  // Entries still marked "To confirm" stay in the data file but are not published.
+  const history = timeline.filter((t) => t.kind !== "To confirm");
   const year = new Date().getFullYear();
 
   return (
@@ -264,156 +231,143 @@ function Index() {
       <Nav />
       <main>
         <section id="home" className="nx-hero">
+          <div className="nx-wrap nx-hero-grid">
+            <div>
+              <h1>Building software that solves real problems.</h1>
+              <p className="nx-lead">
+                I'm Jeremia Obed, a software engineer in Kenya. I build web applications, reliable
+                backends and M-Pesa integrations.
+              </p>
+              <div className="nx-actions">
+                <a href="#projects" className="nx-btn nx-btn--primary">
+                  See my projects
+                </a>
+                <a href="#contact" className="nx-btn">
+                  Contact me
+                </a>
+                {profile.cvAvailable && <CvButton />}
+              </div>
+            </div>
+            <div className="nx-hero-shots">
+              {flagship.slice(0, 2).map((p) => (
+                <a key={p.slug} href={`#${p.slug}`} className="nx-hero-shot">
+                  <img src={p.screenshot} alt={`${p.name} home page`} width={1910} height={928} />
+                  <span>{p.name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
           <div className="nx-wrap">
-            <span className="nx-label nx-rise">Jeremia Obed / Software Engineering</span>
-            <div className="nx-hero-grid">
-              <h1 className="nx-rise d2">
-                Building software <em>that solves real problems.</em>
-              </h1>
-              <div className="nx-hero-side nx-rise d3">
-                <p>
-                  I'm Jeremia Obed, a software engineer focused on building modern web applications,
-                  reliable backend systems, and useful API-driven products.
-                </p>
-                <p>
-                  I care about maintainable code, thoughtful architecture, practical security, and
-                  software that works beyond the demo.
-                </p>
-                <div className="nx-hero-actions">
-                  <a href="#projects" className="nx-btn nx-btn--primary">
-                    Explore my work <span className="arr">→</span>
-                  </a>
-                  <CvButton />
-                </div>
-              </div>
-            </div>
-            <div className="nx-stack nx-rise d3" aria-label="Technologies">
-              <div className="nx-marquee">
-                {[...heroStack, ...heroStack].map((t, i) => (
-                  <span key={i}>{t}</span>
-                ))}
-              </div>
-            </div>
+            <ul className="nx-stack" aria-label="Main technologies">
+              {heroStack.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
           </div>
         </section>
 
         <section id="about" className="nx-section">
-          <div className="nx-wrap nx-about nx-reveal">
+          <div className="nx-wrap nx-about">
+            <figure className="nx-portrait">
+              {profile.photo ? (
+                <img
+                  src={profile.photo}
+                  alt="Portrait of Jeremia Obed"
+                  width={832}
+                  height={1040}
+                  loading="lazy"
+                />
+              ) : (
+                <div className="nx-portrait-empty" aria-label="Photo coming soon">
+                  JO
+                </div>
+              )}
+              <figcaption>{profile.role}</figcaption>
+            </figure>
             <div>
-              <span className="nx-label">01 — About</span>
-              <figure className="nx-portrait">
-                {profile.photo ? (
-                  <img
-                    src={profile.photo}
-                    alt="Portrait of Jeremia Obed"
-                    width={832}
-                    height={1040}
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="nx-portrait-empty" aria-label="Photo coming soon">
-                    <span>JO</span>
-                  </div>
-                )}
-                <figcaption className="nx-mono">Jeremia Obed — Software Engineer</figcaption>
-              </figure>
-            </div>
-            <div>
+              <h2>About me</h2>
               <p className="nx-about-lead">
-                I like understanding a system all the way down — from the button a user taps to the
+                I like understanding a system all the way down, from the button a user taps to the
                 row it writes in the database.
               </p>
-              <div className="nx-about-cols">
-                <p>
-                  Most of my work sits where frontend meets backend: React interfaces talking to
-                  Node.js APIs, backed by PostgreSQL and deployed on Linux. Payment integrations
-                  like M-Pesa taught me that the hard part is rarely the happy path — it's
-                  callbacks, retries and the states in between.
-                </p>
-                <p>
-                  I study software engineering, and I keep a working interest in Docker, DevOps and
-                  security fundamentals because they make the software I ship more dependable. I'd
-                  rather build one thing that holds up than ten that only demo well.
-                </p>
-              </div>
+              <p>
+                Most of my work sits where frontend meets backend: React interfaces talking to
+                Node.js APIs, backed by PostgreSQL and deployed on Linux. Payment integrations like
+                M-Pesa taught me that the hard part is rarely the happy path. It's callbacks,
+                retries and the states in between.
+              </p>
+              <p>
+                I study software engineering, and I keep a working interest in Docker, DevOps and
+                security fundamentals because they make the software I ship more dependable. I'd
+                rather build one thing that holds up than ten that only demo well.
+              </p>
             </div>
           </div>
         </section>
 
-        <section id="projects" className="nx-section nx-section--alt">
+        <section id="projects" className="nx-section nx-section--white">
           <div className="nx-wrap">
             <SectionHead
-              label="02 — Selected work"
               title="Projects"
-              text="A few things I've built end to end — from data model to deployment."
+              text="Things I've built, from the data model through to deployment."
             />
-            {featured.map((p) => (
-              <article key={p.slug} className="nx-feature nx-reveal">
-                <div className="nx-shot" aria-hidden>
-                  <div className="nx-shot-bar">
-                    <i />
-                    <i />
-                    <i />
-                    <span className="nx-mono">
-                      {(p.live || p.repo)?.replace(/^https?:\/\//, "")}
-                    </span>
+            {flagship.map((p) => (
+              <article key={p.slug} id={p.slug} className="nx-case">
+                <a
+                  className="nx-case-shot"
+                  href={p.live || p.repo}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <img
+                    src={p.screenshot}
+                    alt={`Screenshot of ${p.name}`}
+                    width={1910}
+                    height={928}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+                <div className="nx-case-body">
+                  <div>
+                    <h3>{p.name}</h3>
+                    <p className="nx-kind">{p.kind}</p>
+                    <Tags items={p.stack} />
                   </div>
-                  <div className="nx-shot-body">
-                    {p.screenshot ? (
-                      <img
-                        src={p.screenshot}
-                        alt={`Screenshot of ${p.name}`}
-                        loading="lazy"
-                        decoding="async"
-                        width={1905}
-                        height={860}
-                      />
-                    ) : (
-                      <strong>{p.name}</strong>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <span className="nx-mono">
-                    {p.index} · {p.kind}
-                  </span>
-                  <h3>{p.name}</h3>
-                  <p>{p.summary}</p>
-                  <p>{p.detail}</p>
-                  <div className="nx-tags">
-                    {p.stack.map((s) => (
-                      <span key={s}>{s}</span>
-                    ))}
-                  </div>
-                  <div className="nx-links-row">
-                    {p.live && (
-                      <a href={p.live} target="_blank" rel="noreferrer">
-                        Live site ↗
-                      </a>
-                    )}
-                    <a href={p.repo} target="_blank" rel="noreferrer">
-                      Source ↗
-                    </a>
+                  <div>
+                    <p className="nx-case-summary">{p.summary}</p>
+                    <p>{p.detail}</p>
+                    <ProjectLinks project={p} />
                   </div>
                 </div>
               </article>
             ))}
+            <div className="nx-cards">
+              {featured.map((p) => (
+                <article key={p.slug} className="nx-card">
+                  {p.screenshot && (
+                    <img
+                      src={p.screenshot}
+                      alt={`Screenshot of ${p.name}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <div className="nx-card-body">
+                    <h3>{p.name}</h3>
+                    <p>{p.summary}</p>
+                    <Tags items={p.stack} />
+                    <ProjectLinks project={p} />
+                  </div>
+                </article>
+              ))}
+            </div>
             <div className="nx-list">
               {rest.map((p) => (
-                <div key={p.slug} className="nx-row nx-reveal">
-                  <span className="nx-mono">{p.index}</span>
+                <div key={p.slug} className="nx-row">
                   <h4>{p.name}</h4>
                   <p>{p.summary}</p>
-                  <div className="nx-links-row">
-                    {p.live && (
-                      <a href={p.live} target="_blank" rel="noreferrer">
-                        Live ↗
-                      </a>
-                    )}
-                    <a href={p.repo} target="_blank" rel="noreferrer">
-                      Source ↗
-                    </a>
-                  </div>
+                  <ProjectLinks project={p} />
                 </div>
               ))}
             </div>
@@ -422,48 +376,28 @@ function Index() {
 
         <section id="skills" className="nx-section">
           <div className="nx-wrap">
-            <SectionHead
-              label="03 — Toolkit"
-              title="Skills"
-              text="The tools I reach for, grouped by where they sit in the stack. No ratings — the projects speak for those."
-            />
-            <div className="nx-skills nx-reveal">
-              {skills.map((g, gi) => (
-                <div
-                  key={g.id}
-                  className="nx-skill"
-                  style={{
-                    ["--d" as string]: `${gi * 0.12}s`,
-                    ["--hue" as string]: `${[78, 165, 195, 35, 330, 260][gi % 6]}`,
-                  }}
-                >
-                  <span className="nx-mono">{g.id}</span>
-                  <h3>{g.title}</h3>
-                  <ul>
-                    {g.items.map((i, ii) => (
-                      <li key={i} style={{ ["--i" as string]: ii }}>
-                        {i}
-                      </li>
-                    ))}
-                  </ul>
+            <SectionHead title="Skills" text="The tools I use, grouped by where they sit." />
+            <dl className="nx-skills">
+              {skills.map((g) => (
+                <div key={g.id}>
+                  <dt>{g.title}</dt>
+                  <dd>{g.items.join(", ")}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
-        <section id="experience" className="nx-section nx-section--alt">
+        <section id="experience" className="nx-section nx-section--white">
           <div className="nx-wrap">
-            <SectionHead label="04 — Path" title="Experience & education" />
-            <div className="nx-time nx-reveal">
-              {timeline.map((t) => (
+            <SectionHead title="Experience and education" />
+            <div className="nx-time">
+              {history.map((t) => (
                 <div key={t.title} className="nx-time-row">
-                  <span className="nx-mono">{t.period}</span>
+                  <span>{t.period}</span>
                   <div>
                     <h3>{t.title}</h3>
-                    <span className={`nx-mono ${t.kind === "To confirm" ? "nx-flag" : ""}`}>
-                      {t.kind}
-                    </span>
+                    <span>{t.kind}</span>
                   </div>
                   <p>{t.text}</p>
                 </div>
@@ -475,12 +409,11 @@ function Index() {
         <section className="nx-section">
           <div className="nx-wrap">
             <SectionHead
-              label="05 — Workspace"
               title="More on GitHub"
               text="Smaller repositories, experiments and training material."
             />
             <GitHubStats username={profile.github.split("/").pop() || "jeremi563"} />
-            <div className="nx-repos nx-reveal">
+            <div className="nx-repos">
               {repos.map((r) => (
                 <a
                   key={r.name}
@@ -491,63 +424,53 @@ function Index() {
                 >
                   <strong>{r.name}</strong>
                   <p>{r.desc}</p>
-                  <span className="nx-mono">{r.lang} · View ↗</span>
+                  {r.lang !== "—" && <span>{r.lang}</span>}
                 </a>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="writing" className="nx-section nx-section--alt">
-          <div className="nx-wrap">
-            <SectionHead label="06 — Notes" title="Writing" />
-            <div className="nx-empty nx-reveal">
-              <div>
-                <span className="nx-label">In progress</span>
-                <h3>Technical notes are on the way.</h3>
-                <p className="nx-note">
-                  Write-ups from real builds — no articles are published yet.
-                </p>
-              </div>
-              <ul>
-                {[
-                  "Building M-Pesa integrations with Node.js",
-                  "Database design & migrations with Prisma",
-                  "Debugging Docker on Linux",
-                  "Practical API security",
-                ].map((t) => (
-                  <li key={t}>
-                    <span>{t}</span>
-                    <span className="nx-mono">Draft</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <section id="writing" className="nx-section nx-section--white">
+          <div className="nx-wrap nx-writing">
+            <SectionHead
+              title="Writing"
+              text="No articles are published yet. These are the notes I'm working on."
+            />
+            <ul>
+              {[
+                "Building M-Pesa integrations with Node.js",
+                "Database design and migrations with Prisma",
+                "Debugging Docker on Linux",
+                "Practical API security",
+              ].map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section id="contact" className="nx-section nx-contact">
-          <div className="nx-wrap nx-reveal">
-            <span className="nx-label">07 — Contact</span>
-            <h2>
-              Have a problem worth solving? <span>Let's build something useful.</span>
-            </h2>
+        <section id="contact" className="nx-contact">
+          <div className="nx-wrap">
+            <h2>Have a problem worth solving? Let's build something useful.</h2>
             <div className="nx-contact-grid">
-              <a href={`mailto:${profile.email}`}>
-                <span className="nx-mono">{"\n"}</span>
-                <strong>{profile.email}</strong>
-              </a>
-              <a href={profile.github} target="_blank" rel="noreferrer">
-                <span className="nx-mono">GitHub</span>
-                <strong>jeremi563 ↗</strong>
+              {profile.email && (
+                <a href={`mailto:${profile.email}`}>
+                  <span>Email</span>
+                  <strong>{profile.email}</strong>
+                </a>
+              )}
+              <a href={profile.whatsapp} target="_blank" rel="noreferrer">
+                <span>WhatsApp</span>
+                <strong>Send a message</strong>
               </a>
               <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                <span className="nx-mono">LinkedIn</span>
-                <strong>Profile ↗</strong>
+                <span>LinkedIn</span>
+                <strong>dev-obed</strong>
               </a>
-              <a href={profile.whatsapp} target="_blank" rel="noreferrer">
-                <span className="nx-mono">WhatsApp</span>
-                <strong>Message ↗</strong>
+              <a href={profile.github} target="_blank" rel="noreferrer">
+                <span>GitHub</span>
+                <strong>jeremi563</strong>
               </a>
             </div>
           </div>
@@ -556,35 +479,8 @@ function Index() {
 
       <footer className="nx-footer">
         <div className="nx-wrap">
-          <div className="nx-footer-grid">
-            <div>
-              <span className="nx-mark">
-                <i aria-hidden />
-                {profile.brand}
-              </span>
-              <p>
-                Jeremia Obed — software engineer building web applications, backend systems and
-                APIs.
-              </p>
-            </div>
-            <nav aria-label="Footer">
-              {NAV.map(([id, label]) => (
-                <a key={id} href={`#${id}`}>
-                  {label}
-                </a>
-              ))}
-              <a href={profile.github} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-            </nav>
-          </div>
-          <div className="nx-foot-bottom nx-mono">
-            <span>© {year} Jeremia Obed</span>
-            <a href="#home">Back to top ↑</a>
-          </div>
+          <span>© {year} Jeremia Obed</span>
+          <a href="#home">Back to top</a>
         </div>
       </footer>
     </div>

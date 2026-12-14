@@ -1,5 +1,6 @@
 // All site content lives here. Edit this file to update the portfolio.
 import portraitImg from "@/assets/portrait.jpg";
+import alamatrackShot from "@/assets/alamatrack.jpg";
 import peyloraShot from "@/assets/peylora.png";
 import codealphaSocialShot from "@/assets/codealpha-socialmedia.png";
 import codealphaEcommerceShot from "@/assets/codealpha-ecommerce.png";
@@ -11,13 +12,14 @@ export const profile = {
   // Add your photo: upload it, then set photo to its URL (e.g. "/jeremia.jpg" in public/).
   photo: portraitImg as string,
   role: "Software Engineer & Full-Stack Developer",
-  email: "\n",
+  // Add your address here. The email card stays hidden while this is empty.
+  email: "",
   github: "https://github.com/jeremi563",
   linkedin:
     "https://www.linkedin.com/in/dev-obed?utm_source=share_via&utm_content=profile&utm_medium=member_android",
   whatsapp: "https://wa.me/254731242169?text=Hello%20Jeremia",
   // Place the real PDF at public/Jeremia-Obed-CV.pdf, then set this to true.
-  cvAvailable: true,
+  cvAvailable: false,
   cvPath: "/Jeremia-Obed-CV.pdf",
 };
 
@@ -71,14 +73,16 @@ export type Project = {
   live?: string;
   repo: string;
   featured?: boolean;
+  /** Shown as a large case study and in the hero. Needs a screenshot. */
+  flagship?: boolean;
   /** Optional project screenshot (imported from src/assets). */
   screenshot?: string;
 };
 
 /*
  * ADDING A NEW PROJECT
- * Copy this block into the array below. "featured: true" shows it as a big card,
- * otherwise it appears in the compact list. Index numbers are generated automatically.
+ * Copy this block into the array below. "flagship: true" shows it as a large case
+ * study (and in the hero), "featured: true" as a card, otherwise it goes in the list.
  *
  * {
  *   slug: "my-project",
@@ -95,16 +99,31 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "alamatrack",
+    name: "AlamaTrack",
+    kind: "Missing marks management, team project",
+    summary:
+      "A university platform for reporting missing marks and following each case from submission to resolution.",
+    detail:
+      "Workflows for students, lecturers, administrators and CODs, with role-based access control, GPS-verified attendance and mark corrections.",
+    stack: ["React", "Node.js", "Express", "Prisma", "PostgreSQL"],
+    live: "https://alamatrack.vercel.app/",
+    repo: "https://github.com/jeremi563/missing-marks-management-system",
+    flagship: true,
+    screenshot: alamatrackShot,
+  },
+  {
     slug: "peylora",
     name: "Peylora",
-    kind: "Payments platform",
-    summary: "An M-Pesa payment platform built on Safaricom's Daraja API.",
+    kind: "M-Pesa payments platform",
+    summary:
+      "Helps Kenyan merchants collect M-Pesa payments and see where their money is, from provider confirmation to bank deposit.",
     detail:
-      "Handles STK push requests, payment callbacks and transaction records, with a React dashboard on top of a Node.js and PostgreSQL backend and Redis for fast state.",
+      "STK push through Safaricom's Daraja API, payment callbacks, transaction records and reconciliation, built with React, Node.js, PostgreSQL and Redis.",
     stack: ["Node.js", "React", "PostgreSQL", "Redis", "Daraja API"],
     live: "https://peylora-system.vercel.app",
     repo: "https://github.com/jeremi563/peylora-system",
-    featured: true,
+    flagship: true,
     screenshot: peyloraShot,
   },
   {

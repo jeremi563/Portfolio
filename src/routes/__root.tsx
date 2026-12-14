@@ -81,6 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Nexora — Jeremia Obed" },
       { name: "description", content: "Portfolio of Jeremia Obed, software engineer." },
       { name: "author", content: "Jeremia Obed" },
+      { name: "theme-color", content: "#f4f6fb" },
       { property: "og:title", content: "Nexora — Jeremia Obed" },
       { property: "og:description", content: "Portfolio of Jeremia Obed, software engineer." },
       { property: "og:type", content: "website" },
@@ -94,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;500;600&display=swap",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "alternate icon", href: "/favicon.ico", type: "image/x-icon" },
